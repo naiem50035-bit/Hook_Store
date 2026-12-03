@@ -200,7 +200,7 @@ footer a:hover{opacity:1;color:#d9a878}
  <section class='doc'>
   <div class='cards3'><div class='box'><b>Email</b>hello@hookclothing.com</div><div class='box'><b>Phone</b>+880 1XXX-XXXXXX</div><div class='box'><b>Hours</b>Saturday to Thursday, 10am to 8pm</div></div>
   <h2>Send a message</h2>
-  <form onsubmit="event.preventDefault();toast('Thanks, we will reply soon');this.reset()"><label class='fld'><input required placeholder='Your name' aria-label='Name'></label><label class='fld'><input type='email' required placeholder='Your email' aria-label='Email'></label><label class='fld'><textarea required placeholder='How can we help?' aria-label='Message'></textarea></label><button class='btn'>Send message</button></form>
+  <form id='ctForm'><label class='fld'><input name='n' required maxlength='100' placeholder='Your name' aria-label='Name'></label><label class='fld'><input name='e' type='email' required maxlength='150' placeholder='Your email' aria-label='Email'></label><label class='fld'><textarea name='m' required maxlength='2000' placeholder='How can we help?' aria-label='Message'></textarea></label><button class='btn'>Send message</button></form>
  </section>
 </div>
 
@@ -251,7 +251,7 @@ footer a:hover{opacity:1;color:#d9a878}
   <div>
    <div class="logo">HOOK</div>
    <p style="max-width:340px;margin-top:10px">Everyday clothing in white and brown. Join the list for new drops and restocks.</p>
-   <form class="nl" onsubmit="event.preventDefault();toast('Thanks, you’re on the list');this.reset()"><input type="email" required placeholder="Your email" aria-label="Email"><button>Join</button></form>
+   <form class="nl" id="nlForm"><input name="e" type="email" required maxlength="150" placeholder="Your email" aria-label="Email"><button>Join</button></form>
   </div>
   <div><h3>Shop</h3><a href="#shop" data-cat="All">All garments</a><a href="#shop" data-cat="Pants">Pants</a><a href="#shop" data-cat="Shirt">Shirts</a><a href="#shop" data-cat="T-shirt">T-shirts</a><a href="#shop" data-cat="Hoodie">Hoodies</a><a href="#shop" data-cat="Jacket">Jackets</a></div>
   <div><h3>Help</h3><a href="#about">About HOOK</a><a href="#contact">Contact us</a><a href="#delivery">Delivery and returns</a><a href="#privacy">Privacy policy</a></div>
@@ -267,6 +267,12 @@ footer a:hover{opacity:1;color:#d9a878}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* Paste your Supabase project URL and anon (publishable) key between the quotes. */
+var SB_URL='https://hybkhihdqayxoohvlaou.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5YmtoaWhkcWF5eG9vaHZsYW91Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzE3NjcsImV4cCI6MjExMTg0Nzc2N30.LYRfNj3AJBvb14WkbfZ1PwmIj7Dog_3Hy_FuAXorEqU';
+function sbInsert(t,row){
+ if(!SB_URL||!SB_KEY)return Promise.reject(new Error('not-configured'));
+ return fetch(SB_URL.replace(/\/+$/,'')+'/rest/v1/'+t,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)}).then(function(r){if(!r.ok&&!(t==='subscribers'&&r.status===409))throw new Error('http '+r.status)})
+}
 var S='stroke="rgba(58,35,21,.28)" stroke-width="1" stroke-linejoin="round"';
 function garment(t,c){
  var f='fill="'+c+'" '+S, d='fill="none" stroke="rgba(58,35,21,.3)" stroke-width="1.2" stroke-linecap="round"';
@@ -319,11 +325,19 @@ function showCheckout(){
 }
 document.addEventListener('change',function(e){if(e.target.name==='pm')payNote()});
 document.addEventListener('submit',function(e){if(e.target.id!=='ckForm')return;e.preventDefault();
- var f=new FormData(e.target),t=tots(),D=document.getElementById('done'),ord='HK'+Math.floor(10000+Math.random()*90000);
+ var form=e.target,f=new FormData(form),t=tots(),D=document.getElementById('done'),btn=form.querySelector('#ckSum button'),ord='HK'+Date.now().toString(36).toUpperCase().slice(-6),
+ row={order_no:ord,name:String(f.get('n')).trim(),phone:String(f.get('p')),email:String(f.get('e')||'').trim()||null,district:f.get('d'),address:String(f.get('a')).trim(),payment:f.get('pm'),items:cart.map(function(c){var i=items[c.k];return{name:i.n,size:c.z,qty:c.q,price:i.p}}),subtotal:t.sub,delivery:t.del,total:t.tot};
+ btn.disabled=true;btn.textContent='Placing order…';
+ sbInsert('orders',row).then(function(){
  placed=true;cart=[];saveCart();
  D.innerHTML='<h2 class="ty">Thank you!</h2><p id="doneMsg"></p><a class="btn" href="#shop">Continue shopping</a>';
  document.getElementById('doneMsg').textContent=String(f.get('n')).split(' ')[0]+', your order '+ord+' is placed. Total '+fmt(t.tot)+' via '+f.get('pm')+'. We will call '+f.get('p')+' to confirm.';
- e.target.reset();showCheckout();scrollTo(0,0)});
+ form.reset();showCheckout();scrollTo(0,0)}).catch(function(err){btn.disabled=false;btn.textContent='Place order';toast(err.message==='not-configured'?'Store database is not connected yet':'Could not place the order. Please try again.')})});
+document.addEventListener('submit',function(e){var id=e.target.id;if(id!=='ctForm'&&id!=='nlForm')return;e.preventDefault();
+ var f=new FormData(e.target),ct=id==='ctForm',b=e.target.querySelector('button'),form=e.target;
+ var row=ct?{name:String(f.get('n')).trim(),email:String(f.get('e')).trim(),message:String(f.get('m')).trim()}:{email:String(f.get('e')).trim()};
+ b.disabled=true;
+ sbInsert(ct?'messages':'subscribers',row).then(function(){toast(ct?'Thanks, we will reply soon':'Thanks, you’re on the list');form.reset()}).catch(function(err){toast(err.message==='not-configured'?'Store database is not connected yet':'Something went wrong. Please try again.')}).then(function(){b.disabled=false})});
 function showCart(){
  var n=inCart(),sub=cart.reduce(function(a,c){return a+items[c.k].p*c.q},0),del=(sub>=5000||!n)?0:100,L=document.getElementById('cartList'),S=document.getElementById('sum');
  document.getElementById('cartCnt').textContent=n?n+(n>1?' items':' item'):'Nothing here yet';
