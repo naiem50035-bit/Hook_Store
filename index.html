@@ -123,7 +123,7 @@ footer a:hover{opacity:1;color:#d9a878}
 .ci2{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}
 .ty{font-size:42px;margin-bottom:8px}
 .opt{margin-top:auto;height:42px;border-radius:21px;border:1px solid var(--esp);background:transparent;color:var(--esp);font-weight:500;cursor:pointer;transition:all .2s}.opt:hover{background:var(--esp);color:var(--w)}
-.pic[data-open]{cursor:pointer}
+.pic[data-open]{cursor:pointer}.tap{flex:1;cursor:pointer}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--w);border-radius:22px 22px 0 0;z-index:50;transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility .35s;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 .sheet.on{transform:none;visibility:visible}
 .pdx{position:absolute;top:12px;right:12px;z-index:2}
@@ -331,7 +331,7 @@ var VARS=[
 function vars(k){return VARS[k]||[[items[k].col,items[k].f]]}
 function fillOf(c){var v=vars(c.k).filter(function(x){return x[0]===c.c})[0];return v?v[1]:items[c.k].f}
 function card(i,k){
- return '<article class="card" data-s="'+(i.n+' '+i.c+' '+i.col).toLowerCase()+'"><div class="pic" data-open="'+k+'" role="button" tabindex="0" aria-label="View '+i.n+'">'+(i.tag?'<span class="tag">'+i.tag+'</span>':'')+'<svg viewBox="0 0 100 100" role="img" aria-label="'+i.n+'">'+garment(i.t,i.f)+'</svg></div><div class="info"><span class="cat">'+i.c+' · '+vars(k).length+' colours</span><h3 class="name" data-open="'+k+'" style="cursor:pointer">'+i.n+'</h3><div class="price">৳'+i.p.toLocaleString('en-US')+'</div><button class="opt" data-open="'+k+'">Choose options</button></div></article>';
+ return '<article class="card" data-s="'+(i.n+' '+i.c+' '+i.col).toLowerCase()+'"><div class="pic" data-open="'+k+'" role="button" tabindex="0" aria-label="View '+i.n+'">'+(i.tag?'<span class="tag">'+i.tag+'</span>':'')+'<svg viewBox="0 0 100 100" role="img" aria-label="'+i.n+'">'+garment(i.t,i.f)+'</svg></div><div class="info"><div class="tap" data-open="'+k+'"><span class="cat">'+i.c+' · '+vars(k).length+' colours</span><h3 class="name">'+i.n+'</h3><div class="price">৳'+i.p.toLocaleString('en-US')+'</div></div><button class="opt" data-add="'+k+'">Add to bag</button></div></article>';
 }
 var pk=0,pc=0,pz='M',pq=1;
 function drawPd(){
@@ -341,8 +341,9 @@ function drawPd(){
 function openProduct(k){pk=k;pc=0;pz='M';pq=1;drawPd();document.getElementById('pd').classList.add('on');document.getElementById('pdOv').classList.add('on');document.body.style.overflow='hidden'}
 function closePd(){document.getElementById('pd').classList.remove('on');document.getElementById('pdOv').classList.remove('on');document.body.style.overflow=''}
 document.addEventListener('click',function(e){
- var t=e.target.closest('[data-open],[data-close],[data-sw],[data-pq],#pd [data-z],#pdAdd');if(!t)return;
- if(t.dataset.open!==undefined)openProduct(+t.dataset.open);
+ var t=e.target.closest('[data-open],[data-add],[data-close],[data-sw],[data-pq],#pd [data-z],#pdAdd');if(!t)return;
+ if(t.dataset.add!==undefined){var ak=+t.dataset.add,av=vars(ak)[0];addCart(ak,'M',av[0],1);toast(items[ak].n+' ('+av[0]+', M) added to bag')}
+ else if(t.dataset.open!==undefined)openProduct(+t.dataset.open);
  else if(t.hasAttribute('data-close'))closePd();
  else if(t.dataset.sw!==undefined){pc=+t.dataset.sw;drawPd()}
  else if(t.dataset.pq!==undefined){pq=Math.min(10,Math.max(1,pq+ +t.dataset.pq));drawPd()}
