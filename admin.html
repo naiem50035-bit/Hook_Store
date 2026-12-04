@@ -18,6 +18,7 @@ button,input,select{font:inherit;color:inherit}
 .btn{height:42px;padding:0 18px;border-radius:21px;border:1px solid var(--esp);background:var(--esp);color:#fff;cursor:pointer;font-weight:500}
 .btn.o{background:transparent;color:var(--esp)}.btn.sm{height:36px;padding:0 14px;font-size:13px}
 .btn:disabled{opacity:.6}
+.btn.dg{color:#963a3a;border-color:#d9b3b3}
 .login{max-width:380px;margin:12vh auto 0;background:var(--w);border:1px solid var(--line);border-radius:14px;padding:26px}
 .login h1{font-size:34px;margin-bottom:4px}.login p{margin-bottom:16px}
 .f{width:100%;height:46px;border:1px solid var(--sand);background:var(--chalk);border-radius:12px;padding:0 14px;margin-bottom:12px;outline:none}
@@ -74,7 +75,7 @@ function setSes(j){ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.e
 function ensure(){if(!ses)return Promise.reject(new Error('Please sign in'));if(Date.now()<ses.exp)return Promise.resolve();return auth({refresh_token:ses.rt},'refresh_token').then(setSes)}
 function api(path,method,body){
  return ensure().then(function(){
-  var h={apikey:KEY,Authorization:'Bearer '+ses.at,'Content-Type':'application/json'};if(method==='PATCH')h.Prefer='return=minimal';
+  var h={apikey:KEY,Authorization:'Bearer '+ses.at,'Content-Type':'application/json'};if(method==='PATCH')h.Prefer='return=minimal';if(method==='DELETE')h.Prefer='return=representation';
   return fetch(SB+'/rest/v1/'+path,{method:method||'GET',headers:h,body:body?JSON.stringify(body):undefined})
  }).then(function(r){if(r.status===401){logout();throw new Error('Session expired, sign in again')}if(!r.ok)throw new Error('Error '+r.status);return r.status===204?null:r.json()})
 }
@@ -104,16 +105,16 @@ function list(){
   var l=data.orders.filter(function(o){return(filt==='all'||o.status===filt)&&(!q||(o.order_no+' '+o.name+' '+o.phone+' '+o.district).toLowerCase().indexOf(q)>-1)});
   h=l.length?l.map(card).join(''):'<p class="empty">No orders found.</p>';
  }else if(tab==='messages'){
-  h=data.messages.length?data.messages.map(function(m){return '<div class="mc'+(m.is_read?'':' un')+'"><div class="h"><b>'+esc(m.name)+'</b><span>'+when(m.created_at)+'</span></div><div class="h"><a href="mailto:'+esc(m.email)+'" style="color:var(--caramel)">'+esc(m.email)+'</a></div><div class="m">'+esc(m.message)+'</div><button class="btn o sm" data-mid="'+esc(m.id)+'">'+(m.is_read?'Mark unread':'Mark read')+'</button></div>'}).join(''):'<p class="empty">No messages yet.</p>';
+  h=data.messages.length?data.messages.map(function(m){return '<div class="mc'+(m.is_read?'':' un')+'"><div class="h"><b>'+esc(m.name)+'</b><span>'+when(m.created_at)+'</span></div><div class="h"><a href="mailto:'+esc(m.email)+'" style="color:var(--caramel)">'+esc(m.email)+'</a></div><div class="m">'+esc(m.message)+'</div><button class="btn o sm" data-mid="'+esc(m.id)+'">'+(m.is_read?'Mark unread':'Mark read')+'</button> <button class="btn o sm dg" data-del="messages" data-id="'+esc(m.id)+'">Delete</button></div>'}).join(''):'<p class="empty">No messages yet.</p>';
  }else{
   h=data.subscribers.length?data.subscribers.map(function(s){return '<div class="sub"><span style="font-size:14px;flex:1">'+esc(s.email)+'</span><span>'+when(s.created_at)+'</span></div>'}).join(''):'<p class="empty">No subscribers yet.</p>';
  }
  L.innerHTML=h;
 }
 function card(o){
- var it=(o.items||[]).map(function(i){return '<li>'+esc(i.name)+' ('+esc(i.size)+') × '+esc(i.qty)+'<span>'+fmt(i.price*i.qty)+'</span></li>'}).join('');
+ var it=(o.items||[]).map(function(i){return '<li>'+esc(i.name)+' ('+(i.color?esc(i.color)+', ':'')+esc(i.size)+') × '+esc(i.qty)+'<span>'+fmt(i.price*i.qty)+'</span></li>'}).join('');
  var sel=ST.map(function(s){return '<option value="'+s+'"'+(o.status===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'}).join('');
- return '<details class="oc" data-id="'+esc(o.id)+'"><summary><div class="r1"><b>'+esc(o.order_no)+'</b><span class="pill s-'+esc(o.status)+'">'+esc(o.status)+'</span></div><div class="r2">'+esc(o.name)+' · '+esc(o.district)+'</div><div class="r3"><span>'+when(o.created_at)+' · '+esc(o.payment)+'</span><b>'+fmt(o.total)+'</b></div></summary><div class="body"><p>Phone: <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></p>'+(o.email?'<p>Email: <a href="mailto:'+esc(o.email)+'">'+esc(o.email)+'</a></p>':'')+'<p>Address: '+esc(o.address)+', '+esc(o.district)+'</p><ul>'+it+'</ul><p>Subtotal '+fmt(o.subtotal)+' · Delivery '+(o.delivery?fmt(o.delivery):'Free')+' · <b>Total '+fmt(o.total)+'</b></p><select data-sid="'+esc(o.id)+'" aria-label="Order status">'+sel+'</select></div></details>';
+ return '<details class="oc" data-id="'+esc(o.id)+'"><summary><div class="r1"><b>'+esc(o.order_no)+'</b><span class="pill s-'+esc(o.status)+'">'+esc(o.status)+'</span></div><div class="r2">'+esc(o.name)+' · '+esc(o.district)+'</div><div class="r3"><span>'+when(o.created_at)+' · '+esc(o.payment)+'</span><b>'+fmt(o.total)+'</b></div></summary><div class="body"><p>Phone: <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></p>'+(o.email?'<p>Email: <a href="mailto:'+esc(o.email)+'">'+esc(o.email)+'</a></p>':'')+'<p>Address: '+esc(o.address)+', '+esc(o.district)+'</p><ul>'+it+'</ul><p>Subtotal '+fmt(o.subtotal)+' · Delivery '+(o.delivery?fmt(o.delivery):'Free')+' · <b>Total '+fmt(o.total)+'</b></p><select data-sid="'+esc(o.id)+'" aria-label="Order status">'+sel+'</select> <button class="btn o sm dg" data-del="orders" data-id="'+esc(o.id)+'">Delete order</button></div></details>';
 }
 function csv(rows,name){
  var t=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
@@ -125,14 +126,16 @@ document.addEventListener('submit',function(e){
  auth({email:$('#em').value.trim(),password:$('#pw').value},'password').then(function(j){setSes(j);return loadAll()}).catch(function(err){showLogin(err.message)})
 });
 document.addEventListener('click',function(e){
- var t=e.target.closest('[data-tab],[data-f],[data-a],[data-mid]');if(!t)return;
+ var t=e.target.closest('[data-tab],[data-f],[data-a],[data-mid],[data-del]');if(!t)return;
  if(t.dataset.tab){tab=t.dataset.tab;render()}
  else if(t.dataset.f){filt=t.dataset.f;render()}
  else if(t.dataset.mid){var m=data.messages.filter(function(x){return x.id===t.dataset.mid})[0],v=!m.is_read;api('messages?id=eq.'+encodeURIComponent(m.id),'PATCH',{is_read:v}).then(function(){m.is_read=v;$('#st').innerHTML=stats();list()}).catch(function(err){toast(err.message)})}
+ else if(t.dataset.del){var tb=t.dataset.del,did=t.dataset.id;if(!confirm(tb==='orders'?'Delete this order permanently? This cannot be undone.':'Delete this message permanently? This cannot be undone.'))return;
+  api(tb+'?id=eq.'+encodeURIComponent(did),'DELETE').then(function(r){if(!r||!r.length)throw new Error('Not allowed. Run the delete SQL in Supabase first.');data[tb]=data[tb].filter(function(x){return x.id!==did});render();toast('Deleted')}).catch(function(err){toast(err.message)})}
  else if(t.dataset.a==='logout')logout();
  else if(t.dataset.a==='refresh'){t.disabled=true;loadAll().then(function(){toast('Updated')}).catch(function(err){toast(err.message)})}
  else if(t.dataset.a==='csv'){
-  if(tab==='orders')csv([['Order','Date','Name','Phone','Email','District','Address','Payment','Status','Subtotal','Delivery','Total','Items']].concat(data.orders.map(function(o){return [o.order_no,o.created_at,o.name,o.phone,o.email,o.district,o.address,o.payment,o.status,o.subtotal,o.delivery,o.total,(o.items||[]).map(function(i){return i.name+' ('+i.size+') x'+i.qty}).join('; ')]})),'hook-orders.csv');
+  if(tab==='orders')csv([['Order','Date','Name','Phone','Email','District','Address','Payment','Status','Subtotal','Delivery','Total','Items']].concat(data.orders.map(function(o){return [o.order_no,o.created_at,o.name,o.phone,o.email,o.district,o.address,o.payment,o.status,o.subtotal,o.delivery,o.total,(o.items||[]).map(function(i){return i.name+' ('+(i.color?i.color+', ':'')+i.size+') x'+i.qty}).join('; ')]})),'hook-orders.csv');
   else csv([['Email','Date']].concat(data.subscribers.map(function(s){return [s.email,s.created_at]})),'hook-subscribers.csv');
  }
 });
