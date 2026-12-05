@@ -233,6 +233,7 @@ document.addEventListener('click',function(e){
  else if(a==='cancel'){cancelForm();render();scrollTo(0,0)}
  else if(a==='setsave')saveSettings();
  else if(a==='pwsave')savePw();
+ else if(a==='speed')speedTest();
 });
 document.addEventListener('input',function(e){
  if(!pf)return;var d=e.target.dataset;
@@ -246,10 +247,11 @@ document.addEventListener('change',function(e){
  shrink(e.target.files[0]).then(uploadImg).then(function(u){pf.fresh.push(u);if(w==='main'){dropImg(pf.image);pf.image=u}else{var c=pf.colors[+w];dropImg(c.image);c.image=u}render();toast('Photo uploaded')}).catch(function(err){toast(err.message)})
 });
 function renderSettings(){
- var c=data.settings,h='<div class="wrap">'+topbar('Settings');
+ var c=data.settings,hasName=!!(c&&('store_name' in c)),h='<div class="wrap">'+topbar('Settings');
  if(!c)h+='<div class="note2">Store settings are not set up yet. Run <b>admin-products.sql</b> in Supabase, then tap Refresh.</div>';
  c=c||{delivery_fee:100,free_delivery_min:5000,phone:'',email:'',hours:'',announcement:''};
  h+='<div class="cd"><h2 style="font-size:26px;margin-bottom:4px">Store</h2>'+
+ '<label class="lb">Store name (shown on the website)</label><input class="f" id="sName" maxlength="40" value="'+esc(c.store_name||'')+'"'+(hasName?'':' disabled')+'>'+(hasName?'':'<div class="note2">To change the name, run <b>admin-name.sql</b> in Supabase first, then tap Refresh.</div>')+
  '<label class="lb">Delivery charge (৳)</label><input class="f" id="sFee" type="number" inputmode="numeric" min="0" value="'+esc(c.delivery_fee)+'">'+
  '<label class="lb">Free delivery on orders from (৳). Use 0 for free delivery on everything</label><input class="f" id="sFree" type="number" inputmode="numeric" min="0" value="'+esc(c.free_delivery_min)+'">'+
  '<label class="lb">Phone number shown on the Contact page</label><input class="f" id="sPhone" maxlength="40" value="'+esc(c.phone)+'">'+
@@ -257,13 +259,20 @@ function renderSettings(){
  '<label class="lb">Opening hours</label><input class="f" id="sHours" maxlength="80" value="'+esc(c.hours)+'">'+
  '<label class="lb">Message in the brown strip at the top of the Shop page</label><input class="f" id="sNote" maxlength="120" value="'+esc(c.announcement)+'">'+
  '<button class="btn" style="margin-top:10px" data-pa="setsave">Save settings</button></div>'+
- '<div class="cd"><h2 style="font-size:26px;margin-bottom:4px">Change password</h2><label class="lb">New password (at least 8 characters)</label><input class="f" id="pw1" type="password" autocomplete="new-password"><label class="lb">Repeat new password</label><input class="f" id="pw2" type="password" autocomplete="new-password"><button class="btn" style="margin-top:10px" data-pa="pwsave">Change password</button></div></div>'+nav();
+ '<div class="cd"><h2 style="font-size:26px;margin-bottom:4px">Change password</h2><label class="lb">New password (at least 8 characters)</label><input class="f" id="pw1" type="password" autocomplete="new-password"><label class="lb">Repeat new password</label><input class="f" id="pw2" type="password" autocomplete="new-password"><button class="btn" style="margin-top:10px" data-pa="pwsave">Change password</button></div>'+
+ '<div class="cd"><h2 style="font-size:26px;margin-bottom:4px">Connection speed</h2><p style="margin-bottom:10px">Checks how fast your store server answers from this phone. If orders feel slow, test here.</p><button class="btn o" data-pa="speed">Test speed</button><p id="spd" style="margin-top:10px"></p></div></div>'+nav();
  $('#app').innerHTML=h;
 }
 function saveSettings(){
  var b={delivery_fee:parseInt($('#sFee').value,10),free_delivery_min:parseInt($('#sFree').value,10),phone:$('#sPhone').value.trim(),email:$('#sEmail').value.trim(),hours:$('#sHours').value.trim(),announcement:$('#sNote').value.trim()};
  if(isNaN(b.delivery_fee)||b.delivery_fee<0||isNaN(b.free_delivery_min)||b.free_delivery_min<0)return toast('Enter numbers of 0 or more');
+ var sn=$('#sName');if(sn&&!sn.disabled){b.store_name=sn.value.trim();if(!b.store_name)return toast('Please enter a store name')}
  api('settings?id=eq.1','PATCH',b).then(function(){data.settings=Object.assign(data.settings||{id:1},b);toast('Settings saved')}).catch(function(err){toast(err.message)})
+}
+function speedTest(){
+ var out=$('#spd'),times=[];out.textContent='Testing…';
+ function one(){var t0=performance.now();return fetch(SB+'/rest/v1/settings?select=id&id=eq.1',{headers:{apikey:KEY},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.text()}).then(function(){times.push(Math.round(performance.now()-t0))})}
+ one().then(one).then(one).then(function(){var avg=Math.round((times[1]+times[2])/2);out.innerHTML='First: <b>'+times[0]+' ms</b> · Next: <b>'+times[1]+' ms</b>, <b>'+times[2]+' ms</b><br>'+(avg<400?'Fast. The server is close to you.':avg<1000?'OK, a little slow.':'Slow. Your Supabase server is probably far from Bangladesh.')}).catch(function(err){out.textContent='Test failed: '+err.message})
 }
 function savePw(){
  var a=$('#pw1').value,c=$('#pw2').value;
