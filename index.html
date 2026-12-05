@@ -124,6 +124,7 @@ footer a:hover{opacity:1;color:#d9a878}
 .ty{font-size:42px;margin-bottom:8px}
 .opt{margin-top:auto;height:42px;border-radius:21px;border:1px solid var(--esp);background:transparent;color:var(--esp);font-weight:500;cursor:pointer;transition:all .2s}.opt:hover{background:var(--esp);color:var(--w)}
 .pic[data-open]{cursor:pointer}.tap{flex:1;cursor:pointer}
+.pic img,.pdpic img{width:100%;height:100%;object-fit:cover;display:block}.pdpic{overflow:hidden}.cpic{overflow:hidden}.cpic img{width:100%;height:100%;object-fit:cover}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--w);border-radius:22px 22px 0 0;z-index:50;transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility .35s;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 .sheet.on{transform:none;visibility:visible}
 .pdx{position:absolute;top:12px;right:12px;z-index:2}
@@ -157,7 +158,7 @@ footer a:hover{opacity:1;color:#d9a878}
   <h1>Quiet clothes in white and brown.</h1>
   <p>Pants, shirts, tees, hoodies and jackets cut from heavy cotton, linen and wool. Made to wear every day and keep for years.</p>
   <a class="btn" href="#shop">Shop the collection</a>
-  <div class="perks"><span>Free delivery over ৳5,000</span><span>30-day returns</span><span>bKash, Nagad and cash on delivery</span></div>
+  <div class="perks"><span id="perkFree">Free delivery over ৳5,000</span><span>30-day returns</span><span>bKash, Nagad and cash on delivery</span></div>
  </div>
  <div class="stage" aria-hidden="true">
   <svg viewBox="0 0 400 432">
@@ -182,7 +183,7 @@ footer a:hover{opacity:1;color:#d9a878}
 </div>
 
 <div class="view" id="v-shop" hidden>
- <div class="strip">Free delivery over ৳5,000 · 30-day returns</div>
+ <div class="strip" id="strip">Free delivery over ৳5,000 · 30-day returns</div>
  <section class="shead"><p class="crumb"><a href="#top">Home</a> / Shop</p><h1>The full collection</h1><p id="cnt"></p></section>
  <div class="tools">
   <div class="chips" id="chips"><button class="chip on" data-c="All">All</button><button class="chip" data-c="Pants">Pants</button><button class="chip" data-c="Shirt">Shirts</button><button class="chip" data-c="T-shirt">T-shirts</button><button class="chip" data-c="Hoodie">Hoodies</button><button class="chip" data-c="Jacket">Jackets</button></div>
@@ -199,7 +200,7 @@ footer a:hover{opacity:1;color:#d9a878}
 <div class='view' id='v-delivery' hidden>
  <section class='shead'><p class='crumb'><a href='#top'>Home</a> / Delivery and returns</p><h1>Delivery and returns</h1></section>
  <section class='doc'>
-  <div class='cards3'><div class='box'><b>Free over ৳5,000</b>Standard delivery is ৳100 on smaller orders.</div><div class='box'><b>2 to 5 days</b>Dhaka 2 to 3 working days, rest of Bangladesh 3 to 5.</div><div class='box'><b>30-day returns</b>Unworn, with tags, in original packaging.</div></div>
+  <div class='cards3'><div class='box'><b id='dFree'>Free over ৳5,000</b><span id='dFee'>Standard delivery is ৳100 on smaller orders.</span></div><div class='box'><b>2 to 5 days</b>Dhaka 2 to 3 working days, rest of Bangladesh 3 to 5.</div><div class='box'><b>30-day returns</b>Unworn, with tags, in original packaging.</div></div>
   <h2>Delivery</h2><p>We pack every order by hand and ship within one working day. You will get a call or message before your parcel arrives.</p>
   <h2>Payment</h2><p>Pay with bKash, Nagad or cash on delivery.</p>
   <h2>Returns and exchanges</h2><ul><li>Tell us within 30 days of delivery.</li><li>Items must be unworn, unwashed and still have their tags.</li><li>Size exchanges are free. Refunds go back to your bKash or Nagad, or are paid in cash, within 5 working days.</li></ul>
@@ -209,7 +210,7 @@ footer a:hover{opacity:1;color:#d9a878}
 <div class='view' id='v-contact' hidden>
  <section class='shead'><p class='crumb'><a href='#top'>Home</a> / Contact</p><h1>Contact us</h1><p>Questions about sizing, an order or a return? Write to us.</p></section>
  <section class='doc'>
-  <div class='cards3'><div class='box'><b>Email</b>hello@hookclothing.com</div><div class='box'><b>Phone</b>+880 1XXX-XXXXXX</div><div class='box'><b>Hours</b>Saturday to Thursday, 10am to 8pm</div></div>
+  <div class='cards3'><div class='box'><b>Email</b><span id='cEmail'>hello@hookclothing.com</span></div><div class='box'><b>Phone</b><span id='cPhone'>+880 1XXX-XXXXXX</span></div><div class='box'><b>Hours</b><span id='cHours'>Saturday to Thursday, 10am to 8pm</span></div></div>
   <h2>Send a message</h2>
   <form id='ctForm'><label class='fld'><input name='n' required maxlength='100' placeholder='Your name' aria-label='Name'></label><label class='fld'><input name='e' type='email' required maxlength='150' placeholder='Your email' aria-label='Email'></label><label class='fld'><textarea name='m' required maxlength='2000' placeholder='How can we help?' aria-label='Message'></textarea></label><button class='btn'>Send message</button></form>
  </section>
@@ -298,67 +299,54 @@ function garment(t,c){
  };
  return P[t];
 }
-var items=[
- {n:'Chalk Heavyweight T-Shirt',c:'T-shirt',col:'Chalk white',p:1450,t:'tee',f:'#f3ede5'},
- {n:'Espresso Pullover Hoodie',c:'Hoodie',col:'Espresso brown',p:3400,t:'hoodie',f:'#6a4630',tag:'Bestseller'},
- {n:'Sand Linen Shirt',c:'Shirt',col:'Sand',p:2200,t:'shirt',f:'#dcc7a9'},
- {n:'Walnut Field Jacket',c:'Jacket',col:'Walnut',p:5200,t:'jacket',f:'#8f6444',tag:'New'},
- {n:'Oat Straight Trousers',c:'Pants',col:'Oat',p:2800,t:'pants',f:'#e6d8c3'},
- {n:'Cocoa Relaxed T-Shirt',c:'T-shirt',col:'Cocoa',p:1650,t:'tee',f:'#a37552'},
- {n:'Mocha Zip Hoodie',c:'Hoodie',col:'Mocha',p:3600,t:'hoodie',f:'#bd9672'},
- {n:'Ivory Oxford Shirt',c:'Shirt',col:'Ivory',p:2400,t:'shirt',f:'#f5efe3'},
- {n:'Clay Cargo Pants',c:'Pants',col:'Clay',p:3100,t:'pants',f:'#c9a687'},
- {n:'Chestnut Overshirt Jacket',c:'Jacket',col:'Chestnut',p:4800,t:'jacket',f:'#7b4a30'},
- {n:'Bone Boxy T-Shirt',c:'T-shirt',col:'Bone',p:1550,t:'tee',f:'#ece3d4',tag:'New'},
- {n:'Umber Wool Trousers',c:'Pants',col:'Umber',p:3900,t:'pants',f:'#5a3d2a'}
-];
+var items={},LIST=[],CFG={fee:100,free:5000,phone:'',email:'',hours:'',note:''},ready=false;
+var TYPE={'Pants':'pants','Shirt':'shirt','T-shirt':'tee','Hoodie':'hoodie','Jacket':'jacket'};
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function okH(x){return /^#[0-9a-f]{3,8}$/i.test(x||'')?x:'#e6d8c3'}
+function okU(u){return /^https:\/\//.test(u||'')?u:''}
+function norm(r){
+ var c=(r.colors||[]).map(function(x){return{name:String(x.name||''),hex:okH(x.hex),image:okU(x.image)}});
+ if(!c.length)c=[{name:'Default',hex:'#e6d8c3',image:''}];
+ return{id:r.id,n:r.name,c:r.category,p:r.price,tag:r.tag,t:TYPE[r.category]||'tee',img:okU(r.image),colors:c,sizes:(r.sizes&&r.sizes.length)?r.sizes:['S','M','L','XL'],col:c[0].name,f:c[0].hex}
+}
+function vars(k){return items[k].colors.map(function(x){return [x.name,x.hex,x.image||items[k].img||'']})}
+function fillOf(c){var v=vars(c.k).filter(function(x){return x[0]===c.c})[0];return v?v[1]:items[c.k].f}
+function imgOf(c){var v=vars(c.k).filter(function(x){return x[0]===c.c})[0];return v?v[2]:items[c.k].img}
+function art(i,hex,img){return img?'<img src="'+h(img)+'" alt="'+h(i.n)+'" loading="lazy">':'<svg viewBox="0 0 100 100" role="img" aria-label="'+h(i.n)+'">'+garment(i.t,hex)+'</svg>'}
+function dsz(i){return i.sizes.indexOf('M')>-1?'M':i.sizes[0]}
 document.getElementById('heroG').innerHTML=garment('hoodie','#6f4a34');
 var grid=document.getElementById('grid');
-var VARS=[
-[['Chalk white','#f3ede5'],['Sand','#dcc7a9'],['Cocoa','#a37552']],
-[['Espresso brown','#6a4630'],['Mocha','#bd9672'],['Oat','#e6d8c3']],
-[['Sand','#dcc7a9'],['Ivory','#f5efe3'],['Walnut','#8f6444']],
-[['Walnut','#8f6444'],['Chestnut','#7b4a30'],['Sand','#dcc7a9']],
-[['Oat','#e6d8c3'],['Umber','#5a3d2a'],['Clay','#c9a687']],
-[['Cocoa','#a37552'],['Chalk white','#f3ede5'],['Espresso brown','#6a4630']],
-[['Mocha','#bd9672'],['Espresso brown','#6a4630'],['Chalk white','#f3ede5']],
-[['Ivory','#f5efe3'],['Sand','#dcc7a9'],['Cocoa','#a37552']],
-[['Clay','#c9a687'],['Umber','#5a3d2a'],['Oat','#e6d8c3']],
-[['Chestnut','#7b4a30'],['Walnut','#8f6444'],['Umber','#5a3d2a']],
-[['Bone','#ece3d4'],['Cocoa','#a37552'],['Umber','#5a3d2a']],
-[['Umber','#5a3d2a'],['Clay','#c9a687'],['Oat','#e6d8c3']]
-];
-function vars(k){return VARS[k]||[[items[k].col,items[k].f]]}
-function fillOf(c){var v=vars(c.k).filter(function(x){return x[0]===c.c})[0];return v?v[1]:items[c.k].f}
+grid.innerHTML='<p class="none" style="display:block;grid-column:1/-1">Loading…</p>';
 function card(i,k){
- return '<article class="card" data-s="'+(i.n+' '+i.c+' '+i.col).toLowerCase()+'"><div class="pic" data-open="'+k+'" role="button" tabindex="0" aria-label="View '+i.n+'">'+(i.tag?'<span class="tag">'+i.tag+'</span>':'')+'<svg viewBox="0 0 100 100" role="img" aria-label="'+i.n+'">'+garment(i.t,i.f)+'</svg></div><div class="info"><div class="tap" data-open="'+k+'"><span class="cat">'+i.c+' · '+vars(k).length+' colours</span><h3 class="name">'+i.n+'</h3><div class="price">৳'+i.p.toLocaleString('en-US')+'</div></div><button class="opt" data-add="'+k+'">Add to bag</button></div></article>';
+ var v=vars(k)[0],n=i.colors.length;
+ return '<article class="card" data-s="'+h((i.n+' '+i.c+' '+i.colors.map(function(x){return x.name}).join(' ')).toLowerCase())+'"><div class="pic" data-open="'+k+'" role="button" tabindex="0" aria-label="View '+h(i.n)+'">'+(i.tag?'<span class="tag">'+h(i.tag)+'</span>':'')+art(i,v[1],v[2])+'</div><div class="info"><div class="tap" data-open="'+k+'"><span class="cat">'+h(i.c)+' · '+n+(n>1?' colours':' colour')+'</span><h3 class="name">'+h(i.n)+'</h3><div class="price">'+fmt(i.p)+'</div></div><button class="opt" data-add="'+k+'">Add to bag</button></div></article>';
 }
-var pk=0,pc=0,pz='M',pq=1;
+var pk='',pc=0,pz='M',pq=1;
 function drawPd(){
  var i=items[pk],V=vars(pk),v=V[pc];
- document.getElementById('pd').innerHTML='<button class="ib pdx" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pdpic"><svg viewBox="0 0 100 100" role="img" aria-label="'+i.n+'">'+garment(i.t,v[1])+'</svg></div><div class="pdi"><span class="cat">'+i.c+'</span><h2 class="pdn">'+i.n+'</h2><div class="price">'+fmt(i.p)+'</div><p class="lab">Colour: <b>'+v[0]+'</b></p><div class="sw">'+V.map(function(x,j){return '<button class="swb'+(j===pc?' on':'')+'" data-sw="'+j+'" aria-label="'+x[0]+'" style="background:'+x[1]+'"></button>'}).join('')+'</div><p class="lab">Size</p><div class="sz">'+['S','M','L','XL'].map(function(s){return '<button class="s'+(s===pz?' on':'')+'" data-z="'+s+'">'+s+'</button>'}).join('')+'</div><p class="lab">Quantity</p><div class="qty"><button data-pq="-1" aria-label="Less">−</button><span>'+pq+'</span><button data-pq="1" aria-label="More">+</button></div><button class="btn" id="pdAdd" style="width:100%;justify-content:center;margin-top:20px">Add to bag · '+fmt(i.p*pq)+'</button></div>';
+ document.getElementById('pd').innerHTML='<button class="ib pdx" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pdpic">'+art(i,v[1],v[2])+'</div><div class="pdi"><span class="cat">'+h(i.c)+'</span><h2 class="pdn">'+h(i.n)+'</h2><div class="price">'+fmt(i.p)+'</div><p class="lab">Colour: <b>'+h(v[0])+'</b></p><div class="sw">'+V.map(function(x,j){return '<button class="swb'+(j===pc?' on':'')+'" data-sw="'+j+'" aria-label="'+h(x[0])+'" style="background:'+x[1]+'"></button>'}).join('')+'</div><p class="lab">Size</p><div class="sz">'+i.sizes.map(function(s){return '<button class="s'+(s===pz?' on':'')+'" data-z="'+h(s)+'">'+h(s)+'</button>'}).join('')+'</div><p class="lab">Quantity</p><div class="qty"><button data-pq="-1" aria-label="Less">−</button><span>'+pq+'</span><button data-pq="1" aria-label="More">+</button></div><button class="btn" id="pdAdd" style="width:100%;justify-content:center;margin-top:20px">Add to bag · '+fmt(i.p*pq)+'</button></div>';
 }
-function openProduct(k){pk=k;pc=0;pz='M';pq=1;drawPd();document.getElementById('pd').classList.add('on');document.getElementById('pdOv').classList.add('on');document.body.style.overflow='hidden'}
+function openProduct(k){if(!items[k])return;pk=k;pc=0;pz=dsz(items[k]);pq=1;drawPd();document.getElementById('pd').classList.add('on');document.getElementById('pdOv').classList.add('on');document.body.style.overflow='hidden'}
 function closePd(){document.getElementById('pd').classList.remove('on');document.getElementById('pdOv').classList.remove('on');document.body.style.overflow=''}
 document.addEventListener('click',function(e){
  var t=e.target.closest('[data-open],[data-add],[data-close],[data-sw],[data-pq],#pd [data-z],#pdAdd');if(!t)return;
- if(t.dataset.add!==undefined){var ak=+t.dataset.add,av=vars(ak)[0];addCart(ak,'M',av[0],1);toast(items[ak].n+' ('+av[0]+', M) added to bag')}
- else if(t.dataset.open!==undefined)openProduct(+t.dataset.open);
+ if(t.dataset.add!==undefined){var ak=t.dataset.add,av=vars(ak)[0],az=dsz(items[ak]);addCart(ak,az,av[0],1);toast(items[ak].n+' ('+av[0]+', '+az+') added to bag')}
+ else if(t.dataset.open!==undefined)openProduct(t.dataset.open);
  else if(t.hasAttribute('data-close'))closePd();
  else if(t.dataset.sw!==undefined){pc=+t.dataset.sw;drawPd()}
  else if(t.dataset.pq!==undefined){pq=Math.min(10,Math.max(1,pq+ +t.dataset.pq));drawPd()}
  else if(t.dataset.z!==undefined){pz=t.dataset.z;drawPd()}
  else if(t.id==='pdAdd'){var v=vars(pk)[pc];addCart(pk,pz,v[0],pq);toast(items[pk].n+' added to bag');closePd()}
 });
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closePd();if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.open!==undefined&&e.target.tagName!=='BUTTON')openProduct(+e.target.dataset.open)});
-grid.innerHTML=items.slice(0,6).map(card).join('');
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePd();if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.open!==undefined&&e.target.tagName!=='BUTTON')openProduct(e.target.dataset.open)});
+function renderHome(){grid.innerHTML=LIST.slice(0,6).map(function(i){return card(i,i.id)}).join('')||'<p class="none" style="display:block;grid-column:1/-1">New products are coming soon.</p>'}
 var badge=document.getElementById('badge'),tt,cart=[];
-try{cart=JSON.parse(localStorage.getItem('hookCart')||'[]').filter(function(c){return items[c.k]&&c.q>0})}catch(e){cart=[]}
+try{cart=JSON.parse(localStorage.getItem('hookCart')||'[]');if(!Array.isArray(cart))cart=[]}catch(e){cart=[]}
 function inCart(){return cart.reduce(function(a,c){return a+c.q},0)}
 function saveCart(pop){try{localStorage.setItem('hookCart',JSON.stringify(cart))}catch(e){}badge.textContent=inCart();if(pop){badge.classList.remove('pop');void badge.offsetWidth;badge.classList.add('pop')}}
 function addCart(k,z,col,n){n=n||1;var f=cart.filter(function(c){return c.k===k&&c.z===z&&c.c===col})[0];if(f)f.q+=n;else cart.push({k:k,z:z,c:col,q:n});saveCart(1)}
 function fmt(n){return '৳'+n.toLocaleString('en-US')}
-function tots(){var sub=cart.reduce(function(a,c){return a+items[c.k].p*c.q},0),del=(sub>=5000||!cart.length)?0:100;return{sub:sub,del:del,tot:sub+del}}
+function tots(){var sub=cart.reduce(function(a,c){return a+items[c.k].p*c.q},0),del=(sub>=CFG.free||!cart.length)?0:CFG.fee;return{sub:sub,del:del,tot:sub+del}}
 var placed=false;
 function payNote(){var v=document.querySelector('[name=pm]:checked').value;document.getElementById('payNote').textContent=v==='Cash on delivery'?'Pay in cash when your parcel arrives.':'We will message you the '+v+' payment steps after you place the order.'}
 function showCheckout(){
@@ -367,13 +355,13 @@ function showCheckout(){
  if(!cart.length){F.style.display='none';D.style.display='';D.innerHTML='<p>Your bag is empty.</p><a class="btn" href="#shop">Start shopping</a>';return}
  D.style.display='none';F.style.display='';
  var t=tots();
- document.getElementById('ckSum').innerHTML='<h3>Your order</h3>'+cart.map(function(c){var i=items[c.k];return '<div class="ci2"><span>'+i.n+' ('+(c.c||i.col)+', '+c.z+') × '+c.q+'</span><span>'+fmt(i.p*c.q)+'</span></div>'}).join('')+'<div class="line" style="margin-top:8px"><span>Subtotal</span><span>'+fmt(t.sub)+'</span></div><div class="line"><span>Delivery</span><span>'+(t.del?fmt(t.del):'Free')+'</span></div><div class="line tot"><span>Total</span><span>'+fmt(t.tot)+'</span></div><button class="btn" style="width:100%;justify-content:center;margin-top:14px">Place order</button><p class="note" style="text-align:center">By ordering you agree to our <a href="#privacy" style="color:var(--caramel)">privacy policy</a>.</p>';
+ document.getElementById('ckSum').innerHTML='<h3>Your order</h3>'+cart.map(function(c){var i=items[c.k];return '<div class="ci2"><span>'+h(i.n)+' ('+h(c.c||i.col)+', '+h(c.z)+') × '+c.q+'</span><span>'+fmt(i.p*c.q)+'</span></div>'}).join('')+'<div class="line" style="margin-top:8px"><span>Subtotal</span><span>'+fmt(t.sub)+'</span></div><div class="line"><span>Delivery</span><span>'+(t.del?fmt(t.del):'Free')+'</span></div><div class="line tot"><span>Total</span><span>'+fmt(t.tot)+'</span></div><button class="btn" style="width:100%;justify-content:center;margin-top:14px">Place order</button><p class="note" style="text-align:center">By ordering you agree to our <a href="#privacy" style="color:var(--caramel)">privacy policy</a>.</p>';
  payNote();
 }
 document.addEventListener('change',function(e){if(e.target.name==='pm')payNote()});
 document.addEventListener('submit',function(e){if(e.target.id!=='ckForm')return;e.preventDefault();
  var form=e.target,f=new FormData(form),t=tots(),D=document.getElementById('done'),btn=form.querySelector('#ckSum button'),ord='HK'+Date.now().toString(36).toUpperCase().slice(-6),
- row={order_no:ord,name:String(f.get('n')).trim(),phone:String(f.get('p')),email:String(f.get('e')||'').trim()||null,district:f.get('d'),address:String(f.get('a')).trim(),payment:f.get('pm'),items:cart.map(function(c){var i=items[c.k];return{name:i.n,color:c.c||i.col,size:c.z,qty:c.q,price:i.p}}),subtotal:t.sub,delivery:t.del,total:t.tot};
+ row={order_no:ord,name:String(f.get('n')).trim(),phone:String(f.get('p')),email:String(f.get('e')||'').trim()||null,district:f.get('d'),address:String(f.get('a')).trim(),payment:f.get('pm'),items:cart.map(function(c){var i=items[c.k];return{id:c.k,name:i.n,color:c.c||i.col,size:c.z,qty:c.q,price:i.p}}),subtotal:t.sub,delivery:t.del,total:t.tot};
  btn.disabled=true;btn.textContent='Placing order…';
  sbInsert('orders',row).then(function(){
  placed=true;cart=[];saveCart();
@@ -386,12 +374,12 @@ document.addEventListener('submit',function(e){var id=e.target.id;if(id!=='ctFor
  b.disabled=true;
  sbInsert(ct?'messages':'subscribers',row).then(function(){toast(ct?'Thanks, we will reply soon':'Thanks, you’re on the list');form.reset()}).catch(function(err){toast(err.message==='not-configured'?'Store database is not connected yet':'Something went wrong. Please try again.')}).then(function(){b.disabled=false})});
 function showCart(){
- var n=inCart(),sub=cart.reduce(function(a,c){return a+items[c.k].p*c.q},0),del=(sub>=5000||!n)?0:100,L=document.getElementById('cartList'),S=document.getElementById('sum');
+ var n=inCart(),sub=cart.reduce(function(a,c){return a+items[c.k].p*c.q},0),del=(sub>=CFG.free||!n)?0:CFG.fee,L=document.getElementById('cartList'),S=document.getElementById('sum');
  document.getElementById('cartCnt').textContent=n?n+(n>1?' items':' item'):'Nothing here yet';
  if(!n){L.innerHTML='<div class="empty"><p>Your bag is empty.</p><a class="btn" href="#shop">Start shopping</a></div>';S.innerHTML='';return}
- L.innerHTML=cart.map(function(c,j){var i=items[c.k];return '<div class="ci"><div class="cpic"><svg viewBox="0 0 100 100">'+garment(i.t,fillOf(c))+'</svg></div><div class="cinfo"><h3 class="name">'+i.n+'</h3><span class="cat">'+(c.c||i.col)+' · Size '+c.z+'</span><div class="crow"><div class="qty"><button data-q="-1" data-j="'+j+'" aria-label="Decrease">−</button><span>'+c.q+'</span><button data-q="1" data-j="'+j+'" aria-label="Increase">+</button></div><strong>'+fmt(i.p*c.q)+'</strong></div></div><button class="rm" data-r="'+j+'" aria-label="Remove">✕</button></div>'}).join('');
- var left=Math.max(0,5000-sub);
- S.innerHTML='<h3>Order summary</h3><div class="bar2"><i style="width:'+Math.min(100,sub/50)+'%"></i></div><p class="note">'+(left?'Add '+fmt(left)+' more for free delivery':'You’ve got free delivery')+'</p><div class="line"><span>Subtotal</span><span>'+fmt(sub)+'</span></div><div class="line"><span>Delivery</span><span>'+(del?fmt(del):'Free')+'</span></div><div class="line tot"><span>Total</span><span>'+fmt(sub+del)+'</span></div><button class="btn" id="chk" style="width:100%;justify-content:center;margin-top:14px">Checkout</button><p class="note" style="text-align:center">bKash, Nagad and cash on delivery</p>';
+ L.innerHTML=cart.map(function(c,j){var i=items[c.k];return '<div class="ci"><div class="cpic">'+art(i,fillOf(c),imgOf(c))+'</div><div class="cinfo"><h3 class="name">'+h(i.n)+'</h3><span class="cat">'+h(c.c||i.col)+' · Size '+h(c.z)+'</span><div class="crow"><div class="qty"><button data-q="-1" data-j="'+j+'" aria-label="Decrease">−</button><span>'+c.q+'</span><button data-q="1" data-j="'+j+'" aria-label="Increase">+</button></div><strong>'+fmt(i.p*c.q)+'</strong></div></div><button class="rm" data-r="'+j+'" aria-label="Remove">✕</button></div>'}).join('');
+ var left=Math.max(0,CFG.free-sub);
+ S.innerHTML='<h3>Order summary</h3><div class="bar2"><i style="width:'+(CFG.free?Math.min(100,sub*100/CFG.free):100)+'%"></i></div><p class="note">'+(left?'Add '+fmt(left)+' more for free delivery':'You’ve got free delivery')+'</p><div class="line"><span>Subtotal</span><span>'+fmt(sub)+'</span></div><div class="line"><span>Delivery</span><span>'+(del?fmt(del):'Free')+'</span></div><div class="line tot"><span>Total</span><span>'+fmt(sub+del)+'</span></div><button class="btn" id="chk" style="width:100%;justify-content:center;margin-top:14px">Checkout</button><p class="note" style="text-align:center">bKash, Nagad and cash on delivery</p>';
 }
 saveCart();
 function toast(m){var e=document.getElementById('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},1800)}
@@ -408,7 +396,7 @@ document.addEventListener('click',function(e){
 document.getElementById('cartBtn').onclick=function(){location.hash='cart'};
 var cat='All',sort='f',sq='',vH=document.getElementById('vHome'),vS=document.getElementById('vShop'),sg=document.getElementById('sgrid'),cur=null;
 function showShop(){
- var l=items.map(function(i,k){return{i:i,k:k}}).filter(function(o){return(cat==='All'||o.i.c===cat)&&(o.i.n+' '+o.i.c+' '+o.i.col).toLowerCase().indexOf(sq)>-1});
+ var l=LIST.map(function(i){return{i:i,k:i.id}}).filter(function(o){return(cat==='All'||o.i.c===cat)&&(o.i.n+' '+o.i.c+' '+o.i.colors.map(function(x){return x.name}).join(' ')).toLowerCase().indexOf(sq)>-1});
  if(sort==='lo')l.sort(function(a,b){return a.i.p-b.i.p});
  if(sort==='hi')l.sort(function(a,b){return b.i.p-a.i.p});
  sg.innerHTML=l.map(function(o){return card(o.i,o.k)}).join('');
@@ -421,7 +409,7 @@ function route(){var h=location.hash.slice(1);if(V.indexOf(h)<0)h='home';
  if(cur!==h){document.querySelectorAll('.view').forEach(function(v){v.hidden=v.id!=='v-'+h});cur=h;if(h!=='home'||!location.hash)scrollTo(0,0)}
  document.querySelectorAll('#drawer a').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)});
  if(h!=='checkout')placed=false;if(h==='shop')showShop();if(h==='cart')showCart();if(h==='checkout')showCheckout()}
-window.addEventListener('hashchange',route);route();
+window.addEventListener('hashchange',function(){if(ready)route()});
 document.getElementById('chips').onclick=function(e){var b=e.target.closest('.chip');if(b){cat=b.dataset.c;showShop()}};
 document.getElementById('sort').onchange=function(e){sort=e.target.value;showShop()};
 document.querySelectorAll('[data-cat]').forEach(function(a){a.addEventListener('click',function(){cat=a.dataset.cat;sq='';document.getElementById('q').value='';if(location.hash==='#shop')showShop()})});
@@ -431,6 +419,24 @@ function tog(o){dr.classList.toggle('on',o);ov.classList.toggle('on',o)}
 document.getElementById('menuBtn').onclick=function(){tog(!dr.classList.contains('on'))};
 ov.onclick=function(){tog(false)};
 dr.querySelectorAll('a').forEach(function(a){a.onclick=function(){tog(false)}});
+function sbGet(path){if(!SB_URL||!SB_KEY)return Promise.reject(new Error('not-configured'));return fetch(SB_URL.replace(/\/+$/,'')+'/rest/v1/'+path,{headers:{apikey:SB_KEY}}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})}
+function applyCfg(){
+ var fr=CFG.free?'Free delivery over '+fmt(CFG.free):'Free delivery on all orders';
+ function set(id,t){var e=document.getElementById(id);if(e)e.textContent=t}
+ set('perkFree',fr);set('strip',CFG.note||fr);set('dFree',CFG.free?'Free over '+fmt(CFG.free):'Free delivery');
+ set('dFee',CFG.free?'Standard delivery is '+fmt(CFG.fee)+' on smaller orders.':'No delivery charge.');
+ set('cEmail',CFG.email);set('cPhone',CFG.phone);set('cHours',CFG.hours);
+}
+function loadStore(){
+ return Promise.all([sbGet('products?select=*&active=eq.true&order=sort.asc,created_at.desc'),sbGet('settings?select=*&id=eq.1')]).then(function(r){
+  LIST=r[0].map(norm);items={};LIST.forEach(function(x){items[x.id]=x});
+  var c=r[1][0];if(c)CFG={fee:c.delivery_fee,free:c.free_delivery_min,phone:c.phone,email:c.email,hours:c.hours,note:c.announcement};
+  cart=cart.filter(function(x){return x&&items[x.k]&&x.q>0});saveCart();
+ })
+}
+loadStore().then(function(){applyCfg();renderHome();ready=true;route()}).catch(function(){
+ var m='<p class="none" style="display:block;grid-column:1/-1">Could not load products. Please check your connection and refresh.</p>';grid.innerHTML=m;sg.innerHTML=m;
+});
 </script>
 </body>
 </html>
